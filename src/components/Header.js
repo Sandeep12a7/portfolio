@@ -1,28 +1,39 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import "./Header.css";
+import { Link, NavLink } from "react-router-dom";
+
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/about", label: "About" },
+  { to: "/technologies", label: "Technologies" },
+  { to: "/projects", label: "Projects" },
+  { to: "/contact", label: "Contact" },
+];
 
 const Header = () => {
   return (
     <header className="header">
-      <h2 className="header-title">SVPortfolio</h2>
-      <nav className="header-nav">
-        <Link to="/" className="nav-link">
-          Home
+      <div className="header-inner">
+        <Link to="/" className="brand" aria-label="SVPortfolio, home">
+          <span className="brand-mark" aria-hidden="true">
+            SV
+          </span>
+          <span className="brand-text">SVPortfolio</span>
         </Link>
-        <Link to="/about" className="nav-link">
-          About
-        </Link>
-        <Link to="/technologies" className="nav-link">
-          Technologies
-        </Link>
-        <Link to="/projects" className="nav-link">
-          Projects
-        </Link>
-        <Link to="/contact" className="nav-link">
-          Contact
-        </Link>
-      </nav>
+        <nav className="header-nav" aria-label="Main">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === "/"}
+              className={({ isActive }) =>
+                isActive ? "nav-link is-active" : "nav-link"
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 };

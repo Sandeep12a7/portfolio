@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import emailjs from "@emailjs/browser";
-import "./Contact.css";
 
 const Contact = () => {
   const [name, setName] = useState("");
@@ -8,6 +7,7 @@ const Contact = () => {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const [status, setStatus] = useState("idle");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,9 +26,9 @@ const Contact = () => {
 
     emailjs
       .send(serviceId, templateId, templateParams, publicKey)
-      .then((response) => {
-        console.log("Email sent successfully!", response);
-        setSubmitMessage("Your message has been sent successfully!");
+      .then(() => {
+        setStatus("success");
+        setSubmitMessage("Thanks, your message has been sent.");
         setIsSubmitting(false);
         setName("");
         setEmail("");
@@ -36,24 +36,29 @@ const Contact = () => {
       })
       .catch((error) => {
         console.error("Error sending email:", error);
+        setStatus("error");
         setSubmitMessage(
-          "Failed to send your message. Please try again later."
+          "Your message couldn't be sent. Please try again later."
         );
         setIsSubmitting(false);
       });
   };
 
   return (
-    <section id="contact" className="contact-section">
-      <div className="contact-content">
-        <h2>Contact Me</h2>
+    <section className="page">
+      <div className="card contact-card">
+        <h1 className="page-title">Contact Me</h1>
+        <p className="page-lead">
+          Have a question or an opportunity? Send me a message.
+        </p>
         <form onSubmit={handleSubmit} className="contact-form">
           <div className="form-group">
             <label htmlFor="name">Name</label>
             <input
               type="text"
               id="name"
-              placeholder="Your Name"
+              placeholder="Your name"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -64,7 +69,8 @@ const Contact = () => {
             <input
               type="email"
               id="email"
-              placeholder="Your Email"
+              placeholder="you@example.com"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -75,18 +81,24 @@ const Contact = () => {
             <textarea
               id="message"
               cols="30"
-              rows="4"
-              placeholder="Your Message"
+              rows="5"
+              placeholder="Your message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               required
             ></textarea>
           </div>
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Sending..." : "Send Email"}
+          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+            {isSubmitting ? "Sending..." : "Send message"}
           </button>
         </form>
-        {submitMessage && <p className="submit-message">{submitMessage}</p>}
+        <p
+          className={`submit-message ${status}`}
+          role="status"
+          aria-live="polite"
+        >
+          {submitMessage}
+        </p>
       </div>
     </section>
   );
